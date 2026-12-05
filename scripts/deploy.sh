@@ -4,8 +4,10 @@ set -euo pipefail
 # ==============================================================================
 # Script: deploy.sh
 # Purpose: Deploy the shared proxy to the droplet (run from your Mac): copies
-#          docker-compose.yml, pulls the image and starts/updates the proxy.
-#          The server's ~/caddy-front/.env must contain DEFAULT_SNI.
+#          docker-compose.yml and the base Caddyfile, pulls the image and
+#          starts/updates the proxy. The server's ~/caddy-front/.env must
+#          contain DEFAULT_SNI. The static sites (~/caddy-front/sites) stay
+#          as they are on the server.
 # Usage:
 #   ./scripts/deploy.sh [USER@HOST] [REMOTE_DIR]
 #   (USER@HOST defaults to VPS_TARGET in .env)
@@ -30,8 +32,9 @@ if ! ssh "$REMOTE_TARGET" "grep -q '^DEFAULT_SNI=' $(printf '%q' "$REMOTE_DIR/.e
   exit 1
 fi
 
-echo "📦 Copying docker-compose.yml to $REMOTE_TARGET:$REMOTE_DIR..."
-scp "$PROJECT_ROOT/docker-compose.yml" "$REMOTE_TARGET:$REMOTE_DIR/docker-compose.yml"
+echo "📦 Copying docker-compose.yml and Caddyfile to $REMOTE_TARGET:$REMOTE_DIR..."
+ssh "$REMOTE_TARGET" "mkdir -p $(printf '%q' "$REMOTE_DIR/sites")"
+scp "$PROJECT_ROOT/docker-compose.yml" "$PROJECT_ROOT/Caddyfile" "$REMOTE_TARGET:$REMOTE_DIR/"
 
 # Pulls from registries occasionally stall forever: 5 min limit per attempt, 3 attempts
 echo "🚀 Pulling the image and starting the proxy..."
