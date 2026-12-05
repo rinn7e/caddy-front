@@ -1,0 +1,8 @@
+# Base Caddyfile of the proxy. caddy-docker-proxy extends it with the sites of
+# the container labels (README, "Add a project").
+#
+# Static sites: every `sites/*.caddy` file of the server (mounted at
+# /etc/caddy/sites). A site there stays served, with its TLS and its error
+# page, while the containers behind it are down (README, "Static sites").
+# No file is fine: the import then matches nothing.
+import /etc/caddy/sites/*.caddy

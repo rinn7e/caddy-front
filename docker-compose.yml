@@ -1,6 +1,7 @@
 # Shared front door for every project on the server.
 # The only container that publishes a public port. Projects register themselves with labels
-# on their own containers (see README.md); this file never changes when a project is added.
+# on their own containers, or with a static site file in sites/ (see README.md); this file
+# never changes when a project is added.
 services:
   caddy:
     # caddy-docker-proxy builds its Caddyfile from container labels.
@@ -11,6 +12,8 @@ services:
     environment:
       # Only route to containers on this network
       CADDY_INGRESS_NETWORKS: proxy
+      # Base Caddyfile, extended with the sites of the labels: it imports sites/*.caddy
+      CADDY_DOCKER_CADDYFILE_PATH: /etc/caddy/Caddyfile
     # HTTPS only: nothing listens on port 80
     ports:
       - "443:443"
@@ -22,6 +25,9 @@ services:
       # Certificates for every site (never delete: IP certificates are rate-limited to 5/week)
       - caddy_data:/data
       - caddy_config:/config
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Static sites of the server (README, "Static sites"); not in git
+      - ./sites:/etc/caddy/sites:ro
     labels:
       # Global options (labels without a site address)
       # No port-80 HTTP -> HTTPS redirect listener
