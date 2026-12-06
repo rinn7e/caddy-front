@@ -5,9 +5,10 @@
 services:
   caddy:
     # caddy-docker-proxy builds its Caddyfile from container labels.
-    # ci-alpine pinned by digest: it bundles Caddy 2.11.4, the first version that can get
-    # Let's Encrypt IP-address certificates (the 2.12-alpine release still has 2.11.3).
-    image: lucaslorentz/caddy-docker-proxy:ci-alpine@sha256:534d570f4da28c2b1a5ea438a8a777323a7575072c46e55998eae619ead7b2c2
+    # A release pinned by digest (Dependabot proposes the next one). It must bundle Caddy
+    # 2.11.4 or later, the first version that can get Let's Encrypt IP-address certificates:
+    # 2.13.1-alpine has 2.11.4 (check with `docker run --rm --entrypoint caddy <image> version`).
+    image: lucaslorentz/caddy-docker-proxy:2.13.1-alpine@sha256:3e6cf4a6382da0cd14108a69929d7f8cc59e9a59cae4c9795071fa392ffa8036
     restart: unless-stopped
     environment:
       # Only route to containers on this network

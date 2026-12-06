@@ -1,0 +1,7 @@
+# Proposes a pull request when a new release of the proxy image is out (README, "Notes").
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly

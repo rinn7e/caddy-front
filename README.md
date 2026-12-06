@@ -147,7 +147,7 @@ Notes:
 
 ## Notes
 
-- **Pinned image.** It's the `ci-alpine` tag, pinned by digest, because it bundles Caddy 2.11.4, the first version that can get IP-address certificates (the `2.12-alpine` release still has 2.11.3). Switch to a release tag once one ships Caddy ≥ 2.11.4.
+- **Pinned image.** A release tag pinned by digest (`2.13.1-alpine`). It must bundle Caddy 2.11.4 or later, the first version that can get IP-address certificates: check a new one with `docker run --rm --entrypoint caddy <image> version` before deploying it. The proxy holds the Docker socket, so keep it current: Dependabot (`.github/dependabot.yml`) opens a pull request each week a new release is out; merge it, then `make deploy`. A deploy recreates the proxy, so every site of the server is down for a few seconds: pick a quiet hour.
 - **Never delete the `caddy_data` volume.** Re-issuing certificates is rate-limited, to 5 per week for the same IP or name set.
 - **Debugging.** See the generated Caddyfile with `docker exec caddy-front-caddy-1 cat /config/caddy/Caddyfile.autosave` (static sites show there as the `import` line only), and the live config, static sites included, with `docker exec caddy-front-caddy-1 cat /config/caddy/autosave.json`.
 - **Moving an existing Caddy setup here.** Copy its data volume into this one before the first start, so certificates aren't re-issued:
